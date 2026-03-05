@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolePedia — The Living Encyclopaedia of Pole Sports Moves</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --bg: #0d0d14;
+      --surface: #16161f;
+      --surface2: #1e1e2e;
+      --surface3: #252535;
+      --border: #2e2e45;
+      --accent: #c084fc;
+      --accent2: #818cf8;
+      --accent3: #f472b6;
+      --accent4: #34d399;
+      --accent5: #fb923c;
+      --text: #f1f0ff;
+      --text-muted: #9b9bb5;
+      --text-dim: #5c5c7a;
+      --danger: #f87171;
+      --intro: #34d399;
+      --beginner: #60a5fa;
+      --intermediate: #fbbf24;
+      --advanced: #f97316;
+      --extreme: #ef4444;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 48px rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* ─── Hero Header ─── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d0d14 0%, #1a0a2e 50%, #0d0d14 100%);
+      padding: 60px 24px 50px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 50%, rgba(192,132,252,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 30%, rgba(129,140,248,0.08) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 80%, rgba(244,114,182,0.06) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(192,132,252,0.15);
+      border: 1px solid rgba(192,132,252,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #f1f0ff 0%, #c084fc 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 32px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat .num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .hero-stat .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* ─── Source Strip ─── */
+    .source-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .source-strip-inner {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+    }
+
+    .source-tag .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ─── Main Layout ─── */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* ─── Dashboard Charts ─── */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .chart-card h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .chart-card canvas {
+      max-height: 200px;
+    }
+
+    /* ─── Search & Filter Bar ─── */
+    .search-bar-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px 12px 44px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input::placeholder { color: var(--text-dim); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      min-width: 150px;
+    }
+
+    .filter-select:focus { border-color: var(--accent); }
+    .filter-select option { background: var(--surface2); }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #0d0d14; }
+
+    .results-count {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-top: 12px;
+    }
+
+    .results-count span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ─── View Toggle ─── */
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .view-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+    }
+
+    .view-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .view-btn.active { background: rgba(192,132,252,0.15); border-color: var(--accent); color: var(--accent); }
+
+    /* ─── Moves Grid ─── */
+    #moves-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    #moves-grid.list-view {
+      grid-template-columns: 1fr;
+    }
+
+    /* ─── Move Card ─── */
+    .move-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .move-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .move-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .move-card:hover::before { opacity: 1; }
+
+    .move-card.diff-intro::before { background: var(--intro); }
+    .move-card.diff-beginner::before { background: var(--beginner); }
+    .move-card.diff-intermediate::before { background: var(--intermediate); }
+    .move-card.diff-advanced::before { background: var(--advanced); }
+    .move-card.diff-extreme::before { background: var(--extreme); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-id {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-weight: 500;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .card-aka {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    .card-description {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-diff {
+      color: #0d0d14;
+    }
+
+    .tag-diff.intro { background: var(--intro); }
+    .tag-diff.beginner { background: var(--beginner); }
+    .tag-diff.intermediate { background: var(--intermediate); }
+    .tag-diff.advanced { background: var(--advanced); }
+    .tag-diff.extreme { background: var(--extreme); }
+
+    .tag-cat {
+      background: rgba(129,140,248,0.15);
+      border: 1px solid rgba(129,140,248,0.3);
+      color: var(--accent2);
+    }
+
+    .tag-disc {
+      background: rgba(244,114,182,0.12);
+      border: 1px solid rgba(244,114,182,0.25);
+      color: var(--accent3);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-prereqs {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .card-prereqs span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ff4444;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255,68,68,0.1);
+      border: 1px solid rgba(255,68,68,0.2);
+      transition: all 0.2s;
+    }
+
+    .card-yt-btn:hover {
+      background: rgba(255,68,68,0.2);
+      border-color: rgba(255,68,68,0.4);
+    }
+
+    /* ─── List View Card ─── */
+    #moves-grid.list-view .move-card {
+      display: grid;
+      grid-template-columns: 200px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 20px;
+    }
+
+    #moves-grid.list-view .move-card .card-header { margin-bottom: 4px; }
+    #moves-grid.list-view .move-card .card-aka { margin-bottom: 0; }
+    #moves-grid.list-view .move-card .card-description { margin-bottom: 0; -webkit-line-clamp: 2; }
+    #moves-grid.list-view .move-card .card-footer { display: none; }
+    #moves-grid.list-view .move-card .card-tags { display: none; }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.3s;
+      position: relative;
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      padding: 28px 28px 0;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover { background: var(--surface3); color: var(--text); }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-right: 50px;
+    }
+
+    .modal-body {
+      padding: 24px 28px 28px;
+    }
+
+    .modal-section {
+      margin-bottom: 24px;
+    }
+
+    .modal-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .modal-section p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .modal-info-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .modal-info-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .modal-info-value {
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .prereq-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .prereq-tag {
+      padding: 4px 12px;
+      background: rgba(192,132,252,0.1);
+      border: 1px solid rgba(192,132,252,0.25);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .muscle-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .muscle-tag {
+      padding: 4px 12px;
+      background: rgba(52,211,153,0.1);
+      border: 1px solid rgba(52,211,153,0.25);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--accent4);
+    }
+
+    .source-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .source-tag-sm {
+      padding: 4px 12px;
+      background: rgba(129,140,248,0.1);
+      border: 1px solid rgba(129,140,248,0.25);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--accent2);
+    }
+
+    .modal-yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ff0000;
+      color: white;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .modal-yt-btn:hover { background: #cc0000; transform: translateY(-1px); }
+
+    .difficulty-meter {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .diff-dot {
+      width: 28px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border);
+    }
+
+    .diff-dot.filled.intro { background: var(--intro); }
+    .diff-dot.filled.beginner { background: var(--beginner); }
+    .diff-dot.filled.intermediate { background: var(--intermediate); }
+    .diff-dot.filled.advanced { background: var(--advanced); }
+    .diff-dot.filled.extreme { background: var(--extreme); }
+
+    /* ─── Empty State ─── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-dim);
+      grid-column: 1/-1;
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ─── Footer ─── */
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      margin-top: 60px;
+    }
+
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .footer-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f1f0ff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .footer-desc {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      max-width: 500px;
+    }
+
+    .footer-sources {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .footer-sources h4 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .footer-sources a {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-sources a:hover { color: var(--accent); }
+
+    /* ─── Discipline Color Accents ─── */
+    .disc-pole-sport { color: #c084fc; }
+    .disc-pole-art { color: #f472b6; }
+    .disc-pole-fitness { color: #60a5fa; }
+    .disc-pole-dance { color: #34d399; }
+    .disc-exotic-pole { color: #fb923c; }
+    .disc-chinese-pole { color: #fbbf24; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      .hero { padding: 40px 16px 36px; }
+      .hero-stats { gap: 24px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .footer-sources { text-align: left; }
+      #moves-grid.list-view .move-card { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Loading Spinner ─── */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Skill Tree Visual ─── */
+    .skill-path {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .skill-node {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .skill-arrow {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    /* ─── Highlight animation ─── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .move-card {
+      animation: fadeIn 0.3s ease forwards;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Hero ─── -->
+<header class="hero">
+  <div class="hero-badge">
+    <span>✦</span> Community-Informed Living Database
+  </div>
+  <h1>PolePedia</h1>
+  <p>The comprehensive digital encyclopaedia of pole sports moves across all disciplines — aggregated from IPSF, POSA, PoleMovebook, Polepedia, StudioVeena, community wikis, and competition footage.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num" id="stat-total">100+</div>
+      <div class="label">Documented Moves</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">7</div>
+      <div class="label">Disciplines</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">5</div>
+      <div class="label">Difficulty Levels</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">10+</div>
+      <div class="label">Verified Sources</div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── Source Strip ─── -->
+<div class="source-strip">
+  <div class="source-strip-inner" id="source-strip">
+    <!-- Duplicated for seamless loop -->
+  </div>
+</div>
+
+<!-- ─── Main ─── -->
+<main class="main-container">
+
+  <!-- ─── Dashboard Charts ─── -->
+  <div class="dashboard">
+    <div class="chart-card">
+      <h3>Moves by Difficulty</h3>
+      <canvas id="difficultyChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Moves by Category</h3>
+      <canvas id="categoryChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Moves by Discipline</h3>
+      <canvas id="disciplineChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Difficulty Progression Path</h3>
+      <canvas id="progressionChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ─── Search & Filter ─── -->
+  <div class="search-bar-section">
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search moves, techniques, also known as…" />
+      </div>
+      <select class="filter-select" id="diffFilter">
+        <option value="">All Difficulties</option>
+        <option value="Intro">Intro</option>
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+        <option value="Extreme">Extreme</option>
+      </select>
+      <select class="filter-select" id="catFilter">
+        <option value="">All Categories</option>
+        <option value="Spins">Spins</option>
+        <option value="Inverts">Inverts</option>
+        <option value="Climbs">Climbs</option>
+        <option value="Poses/Holds">Poses/Holds</option>
+        <option value="Drops">Drops</option>
+        <option value="Flexibility">Flexibility</option>
+        <option value="Transitions">Transitions</option>
+        <option value="Strength">Strength</option>
+        <option value="Chinese Pole">Chinese Pole</option>
+      </select>
+      <select class="filter-select" id="discFilter">
+        <option value="">All Disciplines</option>
+        <option value="Pole Sport">Pole Sport</option>
+        <option value="Pole Art">Pole Art</option>
+        <option value="Pole Fitness">Pole Fitness</option>
+        <option value="Pole Dance">Pole Dance</option>
+        <option value="Exotic Pole">Exotic Pole</option>
+        <option value="Chinese Pole">Chinese Pole</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Grid
+        </button>
+        <button class="view-btn" id="listViewBtn" onclick="setView('list')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          List
+        </button>
+      </div>
+    </div>
+    <div class="filter-chips" id="disciplineChips">
+      <button class="chip active" onclick="filterByDisc(this, '')">All</button>
+      <button class="chip" onclick="filterByDisc(this, 'Pole Sport')">Pole Sport</button>
+      <button class="chip" onclick="filterByDisc(this, 'Pole Art')">Pole Art</button>
+      <button class="chip" onclick="filterByDisc(this, 'Pole Fitness')">Pole Fitness</button>
+      <button class="chip" onclick="filterByDisc(this, 'Pole Dance')">Pole Dance</button>
+      <button class="chip" onclick="filterByDisc(this, 'Exotic Pole')">Exotic Pole</button>
+      <button class="chip" onclick="filterByDisc(this, 'Chinese Pole')">Chinese Pole</button>
+    </div>
+    <div class="results-count" id="resultsCount">Showing <span id="countNum">0</span> moves</div>
+  </div>
+
+  <!-- ─── Moves Grid ─── -->
+  <div id="moves-grid"></div>
+
+</main>
+
+<!-- ─── Modal ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <div id="modalTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ─── Footer ─── -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-title">PolePedia</div>
+      <p class="footer-desc">A living, community-informed digital encyclopaedia aggregating pole sports moves from across the internet. Data sourced from IPSF, POSA, PoleMovebook.com, Polepedia.com, StudioVeena.com, and the global pole community.</p>
+    </div>
+    <div class="footer-sources">
+      <h4>Sources</h4>
+      <a href="https://ipsfsports.org" target="_blank">IPSF Sports</a>
+      <a href="https://polemovebook.com" target="_blank">PoleMovebook.com</a>
+      <a href="https://polepedia.com" target="_blank">Polepedia.com</a>
+      <a href="https://studioveena.com" target="_blank">StudioVeena.com</a>
+      <a href="https://onlinepolestudio.com" target="_blank">OnlinePolestudio.com</a>
+      <a href="http://poledancedictionary.com" target="_blank">PoleDanceDictionary.com</a>
+      <a href="https://polefreaks.com" target="_blank">PoleFreaks.com</a>
+      <a href="https://reddit.com/r/poledancing" target="_blank">r/poledancing</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── MOVES DATABASE ───────────────────────────────────────────────────────────
+const MOVES = [
+  { id:1, name:"Fireman Spin", aka:["Basic Spin","Pole Spin"], diff:"Intro", cat:"Spins", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"The classic introductory spin. The dancer walks around the pole and uses momentum to lift both legs off the ground, wrapping them around the pole while spinning. One of the first spins taught to beginners.", tech:"Begin with a pole walk to generate momentum. Place hands in a basic grip (one high, one low). As you step around the pole, lift both legs and hook them around the pole at the knee. Allow the momentum to carry you into a spin.", prereqs:["Pole Walk","Basic Grip"], muscles:["Core","Arms","Legs"], pso:"L1", sources:["StudioVeena.com","PoleMovebook.com","Polepedia.com"], yt:"fireman spin pole dance tutorial" },
+  { id:2, name:"Chair Spin", aka:["Seat Spin"], diff:"Intro", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A classic beginner spin where the dancer sits in an imaginary chair position while spinning around the pole. The body forms a seated shape with legs bent at 90 degrees.", tech:"Walk around the pole with momentum, place hands in a split grip. As you step out, bend your knees and lean back slightly as if sitting in a chair. Lift your feet and allow the spin to carry you.", prereqs:["Fireman Spin","Pole Walk"], muscles:["Core","Arms","Quadriceps"], pso:"L1", sources:["StudioVeena.com","OnlinePolestudio.com"], yt:"chair spin pole dance tutorial beginner" },
+  { id:3, name:"Front Hook Spin", aka:["Front Leg Hook Spin"], diff:"Intro", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A beginner spin where one leg hooks around the front of the pole. The hooked leg provides grip while the body spins around the pole.", tech:"Walk around the pole, place hands in a basic grip. Hook your inside leg around the front of the pole at the knee. Lift your other leg and spin.", prereqs:["Pole Walk","Basic Grip"], muscles:["Core","Arms","Hip Flexors"], pso:"L1", sources:["StudioVeena.com","OnlinePolestudio.com"], yt:"front hook spin pole dance" },
+  { id:4, name:"Back Hook Spin", aka:["Back Leg Hook Spin"], diff:"Intro", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"Similar to the front hook spin but the leg hooks behind the pole. A classic move with roots in exotic dance traditions.", tech:"Walk around the pole, place hands in a basic grip. Hook your outside leg behind the pole at the knee. Lift your other leg and spin.", prereqs:["Pole Walk","Basic Grip"], muscles:["Core","Arms","Hamstrings"], pso:"L1", sources:["StudioVeena.com","OnlinePolestudio.com"], yt:"back hook spin pole dance tutorial" },
+  { id:5, name:"Around the World", aka:["Carousel"], diff:"Intro", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A foundational move where the dancer walks or runs around the pole and lifts both legs, spinning horizontally around the pole like a carousel.", tech:"Build momentum by walking or running around the pole. Grip the pole with both hands and jump, lifting both legs to spin horizontally.", prereqs:["Pole Walk"], muscles:["Core","Arms","Shoulders"], pso:"L1", sources:["PoleMovebook.com"], yt:"around the world pole dance spin" },
+  { id:6, name:"Pirouette", aka:["Under Turn","Pole Turn"], diff:"Intro", cat:"Transitions", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"A graceful turning transition around the pole. The dancer turns under their raised arm while maintaining contact with the pole. Borrowed from ballet terminology.", tech:"Stand next to the pole, raise one arm overhead and grip the pole. Turn your body under your raised arm, completing a full rotation. Keep the body upright and controlled.", prereqs:["Basic Grip"], muscles:["Core","Balance"], pso:"L1", sources:["StudioVeena.com","Polepedia.com"], yt:"pirouette pole dance transition tutorial" },
+  { id:7, name:"Pole Sit", aka:["Pole Seat"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A fundamental hold where the dancer sits on the pole using thigh grip. The pole is gripped between the thighs, and the body is held in a seated position. This is a prerequisite for many intermediate moves.", tech:"Climb the pole, then squeeze the pole between your inner thighs. The pole should sit at the top of the inner thigh. Hold your body upright with hands on the pole for support, then gradually release hand grip.", prereqs:["Basic Climb","Thigh Grip"], muscles:["Inner Thighs","Core"], pso:"L1", sources:["StudioVeena.com","PoleMovebook.com"], yt:"pole sit tutorial beginner" },
+  { id:8, name:"Crucifix", aka:["Basic Crucifix","Pole Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A fundamental hold where the dancer extends their arms out to the sides while gripping the pole with their body. The body forms a cross shape. Often one of the first no-hands moves learned.", tech:"From a pole climb position, grip the pole with your armpit and upper arm. Extend both arms out to the sides. The pole should be gripped between the armpit and the side of the body.", prereqs:["Pole Climb","Armpit Grip"], muscles:["Core","Lats","Shoulders"], pso:"L1", sources:["StudioVeena.com","PoleMovebook.com"], yt:"crucifix pole dance hold tutorial" },
+  { id:9, name:"Basic Climb", aka:["Pole Climb","Standard Climb"], diff:"Beginner", cat:"Climbs", disc:["Pole Dance","Pole Fitness","Pole Sport","Chinese Pole"], desc:"The fundamental technique for ascending the pole. The dancer uses alternating hand and foot grips to climb upward. Essential for accessing aerial moves.", tech:"Stand next to the pole, grip with both hands. Jump and wrap your legs around the pole, gripping with the inner ankle and top of the foot. Push up with legs while pulling with arms, alternating to climb higher.", prereqs:["Basic Grip","Pole Hold"], muscles:["Arms","Core","Legs","Back"], pso:"L1", sources:["StudioVeena.com","Polepedia.com"], yt:"basic pole climb tutorial beginner" },
+  { id:10, name:"Invert", aka:["Basic Invert","Tuck Invert","Upside Down"], diff:"Beginner", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"The foundational inverted position where the dancer goes upside down on the pole. The hips go above the head. This is a major milestone in pole training and unlocks a vast range of aerial moves.", tech:"From a pole climb, grip the pole firmly with both hands. Tuck your knees to your chest and use core strength to lift your hips above your head. Grip the pole with your thighs once inverted.", prereqs:["Basic Climb","Pole Sit","Core Strength"], muscles:["Core","Arms","Shoulders","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com","Polepedia.com","StudioVeena.com"], yt:"basic invert pole dance tutorial" },
+  { id:11, name:"Straddle Invert", aka:["V Invert","Straddle"], diff:"Beginner", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the legs are spread wide in a V shape while the body is upside down on the pole. A progression from the basic tuck invert.", tech:"From a basic invert, open the legs wide into a straddle (V) position. Maintain grip with the inner thighs on the pole. Keep core engaged.", prereqs:["Basic Invert","Flexibility"], muscles:["Core","Inner Thighs","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com","StudioVeena.com"], yt:"straddle invert pole dance" },
+  { id:12, name:"Layback", aka:["Pole Layback","Back Arch"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"A beautiful arching position where the dancer leans back away from the pole while gripping it. The body forms an elegant arc. Can be performed from a pole sit or while spinning.", tech:"From a pole sit, grip the pole with both hands above your head. Lean back, arching your spine away from the pole. Point toes and extend the body for maximum elegance.", prereqs:["Pole Sit","Back Flexibility"], muscles:["Back","Core","Shoulders"], pso:"L1", sources:["PoleMovebook.com","StudioVeena.com"], yt:"layback pole dance tutorial" },
+  { id:13, name:"Remi Sit", aka:["Knee Sit","Knee Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A seated position on the pole using knee grip. The back of the knee hooks over the pole, allowing the dancer to sit with the pole behind the knee. A stepping stone to many inverted moves.", tech:"From a pole sit, hook one knee over the pole so the back of the knee grips the pole. The other leg can extend or be placed on the pole.", prereqs:["Pole Sit"], muscles:["Knee Flexors","Core"], pso:"L1", sources:["PoleMovebook.com"], yt:"remi sit pole dance tutorial" },
+  { id:14, name:"Wrist Sit", aka:["Wrist Seat","Wrist Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A hold where the dancer sits on the pole using the wrist as the primary contact point. The wrist bone rests on the pole, creating a surprisingly secure grip.", tech:"From a pole sit, shift your weight so the inside of your wrist rests on the pole. Grip the pole with the wrist and forearm. Release hand grip to show the no-hands variation.", prereqs:["Pole Sit"], muscles:["Forearms","Core"], pso:"L1", sources:["PoleMovebook.com"], yt:"wrist sit pole dance" },
+  { id:15, name:"Scissor Sit", aka:["Scissors"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A hold where the legs are in a scissors position around the pole. One leg is in front and one behind, creating a scissoring grip that holds the body on the pole.", tech:"From a climb, position one leg in front of the pole and one behind. Squeeze the legs together in a scissoring motion to grip the pole. The inner thighs and calves provide the grip.", prereqs:["Basic Climb"], muscles:["Inner Thighs","Calves","Core"], pso:"L1", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"scissor sit pole dance" },
+  { id:16, name:"Gemini", aka:["Outside Leg Hang","Scorpio (regional)"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the outside of the knee hooks over the pole, allowing the dancer to hang upside down with hands free. Originally named by Pantera Blacksmith. One of the most iconic pole moves.", tech:"From a straddle invert, hook the outside of one knee over the pole. The knee pit grips the pole. Extend the other leg and release hands for the full expression.", prereqs:["Straddle Invert","Knee Pit Grip"], muscles:["Knee Flexors","Core","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com","PoleFreaks.com","Polepedia.com"], yt:"gemini outside leg hang pole dance tutorial" },
+  { id:17, name:"Scorpio", aka:["Inside Leg Hang","Gemini (regional)"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the inside of the knee hooks over the pole. The body hangs inverted with the inside leg as the primary grip point. Naming varies by region and tradition.", tech:"From a straddle invert, hook the inside of one knee over the pole. The knee pit grips the pole from the inside. Extend the other leg and release hands.", prereqs:["Straddle Invert","Knee Pit Grip"], muscles:["Knee Flexors","Core","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com","PoleFreaks.com"], yt:"scorpio inside leg hang pole dance tutorial" },
+  { id:18, name:"Butterfly", aka:["Butterfly Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the body is held horizontally with the pole gripped between the thighs. The legs extend outward like butterfly wings. A prerequisite for the Ayesha.", tech:"From a basic invert, grip the pole firmly between the thighs. Open the legs slightly and extend them outward. The body should be horizontal with the pole.", prereqs:["Basic Invert","Thigh Grip Strength"], muscles:["Inner Thighs","Core","Arms"], pso:"L2", sources:["PoleMovebook.com","Polepedia.com","OnlinePolestudio.com"], yt:"butterfly pole dance tutorial intermediate" },
+  { id:19, name:"Jasmine", aka:["Jasmine Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A hold where the dancer grips the pole with the back of the knee and the ankle, creating a secure leg grip that allows for various arm positions. Named after the Disney princess.", tech:"From a pole sit, hook the back of the knee over the pole. The ankle wraps around the pole for additional security. The body can lean back or extend.", prereqs:["Pole Sit","Remi Sit"], muscles:["Knee Flexors","Core"], pso:"L1", sources:["PoleMovebook.com","StudioVeena.com"], yt:"jasmine pole dance hold tutorial" },
+  { id:20, name:"Cupid", aka:["Cupid Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where one leg hooks behind the pole at the knee and the other leg extends forward or to the side. The body hangs inverted with a beautiful leg split.", tech:"From an outside leg hang (Gemini), bring the free leg forward and hook it in front of the pole. The two legs create a split position around the pole.", prereqs:["Gemini","Flexibility"], muscles:["Knee Flexors","Hip Flexors","Core"], pso:"L2", sources:["PoleMovebook.com","OnlinePolestudio.com","Polepedia.com"], yt:"cupid pole dance tutorial" },
+  { id:21, name:"Superman", aka:["Superman Hold","Flatline Superman"], diff:"Intermediate", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A horizontal hold where the body extends parallel to the floor, gripped by the inner thighs. The arms extend forward like Superman flying. Requires significant thigh grip strength.", tech:"From a butterfly position, extend the body horizontally. Grip the pole firmly with the inner thighs. Extend arms forward and legs back for the full Superman position.", prereqs:["Butterfly","Thigh Grip Strength"], muscles:["Inner Thighs","Core","Back"], pso:"L2", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"superman pole dance tutorial" },
+  { id:22, name:"Jade Split", aka:["Jade","Jade Hold"], diff:"Intermediate", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A beautiful inverted split position where one leg hooks over the pole and the other extends downward, creating a vertical split. Requires both flexibility and strength.", tech:"From a Gemini position, extend the free leg downward while keeping the hooked leg secure. Press the thigh into the pole and use arm strength to maintain the position. The split should be as flat as possible.", prereqs:["Gemini","Splits Flexibility"], muscles:["Hip Flexors","Hamstrings","Core"], pso:"L2", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"jade split pole dance tutorial" },
+  { id:23, name:"Brass Monkey", aka:["Brass Hook"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the dancer hangs from the pole with the leg hooked at the knee and one hand gripping the pole below. The body is inverted with a distinctive arm-leg combination grip.", tech:"From a basic invert, hook one knee over the pole. Place the hand on the same side as the hooked leg on the pole below. The opposite arm can be extended for balance.", prereqs:["Basic Invert","Knee Pit Grip"], muscles:["Knee Flexors","Core","Arms"], pso:"L2", sources:["Polepedia.com","OnlinePolestudio.com"], yt:"brass monkey pole dance tutorial" },
+  { id:24, name:"Shoulder Mount", aka:["Shoulder Stand","Shoulder Press"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A powerful move where the dancer mounts the pole using their shoulder as the primary contact point. The shoulder presses into the pole while the body inverts. A key milestone in pole training.", tech:"Stand beside the pole, place your shoulder against it. Press the shoulder into the pole while simultaneously lifting the hips and legs overhead. Grip the pole with the inner thighs once inverted.", prereqs:["Basic Invert","Upper Body Strength","Core Strength"], muscles:["Shoulders","Core","Arms","Back"], pso:"L3", sources:["Polepedia.com","StudioVeena.com","OnlinePolestudio.com"], yt:"shoulder mount pole dance tutorial" },
+  { id:25, name:"Ayesha", aka:["Handstand on Pole","Static V","Brass Monkey V"], diff:"Advanced", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced strength hold where the dancer suspends their inverted body with both hands, legs open in a V facing the pole. Considered a major milestone in pole training. Multiple grip variations exist.", tech:"From a butterfly or handspring, grip the pole with both hands (split grip, twisted grip, or elbow grip). Press both arms into the pole and open the legs into a V shape facing the pole. The body should be in a straight line.", prereqs:["Butterfly","Shoulder Mount","Upper Body Strength"], muscles:["Shoulders","Arms","Core","Back"], pso:"L4", sources:["Wikipedia","PoleMovebook.com","Polepedia.com","PoleFreaks.com"], yt:"ayesha pole dance tutorial advanced" },
+  { id:26, name:"Iron X", aka:["Iron Cross","X Hold"], diff:"Extreme", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"One of the most demanding pole moves, the Iron X requires the dancer to hold their body horizontally with both hands gripping the pole, forming an X shape. Requires exceptional upper body strength.", tech:"From an Ayesha position, lower the body until it is horizontal. Both arms grip the pole with the body extended perpendicular to it. The legs are together and extended.", prereqs:["Ayesha","Exceptional Upper Body Strength"], muscles:["Shoulders","Arms","Core","Lats"], pso:"L4", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"iron x pole dance tutorial extreme" },
+  { id:27, name:"Allegra", aka:["Allegra Hold"], diff:"Intermediate", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A beautiful flexibility move where the dancer is inverted with the back arched and legs split. The pole is gripped between the thighs and the body creates an elegant arched shape.", tech:"From a basic invert, grip the pole with the thighs. Arch the back and extend one leg forward and one back, creating a split. The arms can grip the pole or be extended.", prereqs:["Basic Invert","Back Flexibility","Splits"], muscles:["Back","Hip Flexors","Core"], pso:"L2", sources:["PoleMovebook.com","PoleDanceDictionary.com"], yt:"allegra pole dance tutorial" },
+  { id:28, name:"Meathook", aka:["Meat Hook"], diff:"Extreme", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An extreme strength move where the dancer hangs from the pole using only the armpit and hip as contact points. The body extends horizontally. Requires exceptional strength and body awareness.", tech:"From a high position, hook the armpit over the pole. The hip bone also contacts the pole. The body extends horizontally with both arms and legs extended.", prereqs:["Shoulder Mount","Exceptional Core Strength"], muscles:["Shoulders","Core","Lats","Hip Flexors"], pso:"L4", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"meathook pole dance tutorial" },
+  { id:29, name:"Phoenix", aka:["Phoenix Hold"], diff:"Extreme", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An extreme flexibility and strength move where the dancer is inverted with the back arched dramatically and legs split wide. One of the most visually impressive moves in pole dance.", tech:"From an inverted position, arch the back deeply and split the legs wide. The pole is gripped with the thighs. Requires exceptional back flexibility and strength.", prereqs:["Allegra","Deep Back Flexibility","Splits"], muscles:["Back","Hip Flexors","Core","Shoulders"], pso:"L4", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"phoenix pole dance tutorial extreme" },
+  { id:30, name:"Aerial Handspring", aka:["Deadlift","Aerial Invert Press"], diff:"Extreme", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An extreme strength move where the dancer presses from a standing or hanging position directly into an inverted handstand on the pole without using the legs to climb. Requires exceptional pressing strength.", tech:"From a standing position beside the pole, grip the pole with both hands. Use pure pressing strength to lift the entire body weight overhead into an inverted position.", prereqs:["Shoulder Mount","Ayesha","Exceptional Pressing Strength"], muscles:["Shoulders","Arms","Core","Back"], pso:"L4", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"aerial handspring deadlift pole dance tutorial" },
+  { id:31, name:"Hangman", aka:["Hangman Hold"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the dancer hangs from the pole with the body extended downward, gripped only by the legs. The arms hang freely downward.", tech:"From an inverted position, grip the pole firmly with the thighs and knees. Release the hands and extend the arms downward. The body hangs inverted.", prereqs:["Basic Invert","Strong Leg Grip"], muscles:["Inner Thighs","Core","Knee Flexors"], pso:"L3", sources:["PoleMovebook.com"], yt:"hangman pole dance tutorial" },
+  { id:32, name:"Iguana", aka:["Iguana Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced flexibility move where the dancer is inverted with the back arched and one leg extended. The move requires significant back flexibility and strength.", tech:"From a basic invert, arch the back and extend one leg. The pole is gripped with the thighs. The back arch creates the distinctive iguana-like shape.", prereqs:["Basic Invert","Back Flexibility"], muscles:["Back","Core","Hip Flexors"], pso:"L3", sources:["PoleMovebook.com"], yt:"iguana pole dance tutorial" },
+  { id:33, name:"Jade", aka:["Jade Hold","Jade Position"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the dancer hangs with the knee hooked over the pole and the body extended. Similar to Gemini but with a different leg position and body angle.", tech:"From a basic invert, hook one knee over the pole. Extend the body and the other leg. The body should be angled away from the pole.", prereqs:["Basic Invert","Knee Pit Grip"], muscles:["Knee Flexors","Core","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com"], yt:"jade pole dance tutorial" },
+  { id:34, name:"Titanic", aka:["Titanic Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced flexibility move where the dancer is inverted with arms extended outward like the famous Titanic movie pose. Requires significant back flexibility and leg grip strength.", tech:"From a Gemini or similar inverted position, extend both arms outward to the sides. Arch the back and point the toes. The body creates a dramatic, extended shape.", prereqs:["Gemini","Back Flexibility","Strong Leg Grip"], muscles:["Back","Core","Leg Grip"], pso:"L3", sources:["OnlinePolestudio.com","Reddit Community"], yt:"titanic pole dance tutorial" },
+  { id:35, name:"Stargazer", aka:["Stargazer Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A beautiful pose where the dancer leans back from the pole with one leg extended upward, gazing upward. Creates an elegant arching shape.", tech:"From a pole sit or standing position, grip the pole with one hand. Lean back and extend one leg upward. Look upward to complete the stargazer shape.", prereqs:["Pole Sit","Balance"], muscles:["Core","Hip Flexors","Back"], pso:"L1", sources:["PoleMovebook.com"], yt:"stargazer pole dance tutorial" },
+  { id:36, name:"Flamingo", aka:["Flamingo Pose"], diff:"Intro", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A standing pose where the dancer stands on one leg beside the pole, with the other leg bent at the knee like a flamingo. The pole provides balance support.", tech:"Stand beside the pole, grip with one hand. Lift one leg and bend the knee, placing the foot against the inner thigh of the standing leg. Balance and pose.", prereqs:["Basic Balance"], muscles:["Balance","Core","Standing Leg"], pso:"L1", sources:["PoleMovebook.com","StudioVeena.com"], yt:"flamingo pose pole dance" },
+  { id:37, name:"Aerial Invert", aka:["Flying Invert","Jump Invert"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An invert performed without climbing — the dancer jumps or swings directly into an inverted position. Requires more dynamic strength than a static invert.", tech:"From a standing position, grip the pole and use momentum to swing or jump the legs overhead into an inverted position. The transition should be fluid and controlled.", prereqs:["Basic Invert","Dynamic Strength"], muscles:["Core","Arms","Shoulders","Hip Flexors"], pso:"L3", sources:["OnlinePolestudio.com","PoleMovebook.com"], yt:"aerial invert pole dance tutorial" },
+  { id:38, name:"Extended Butterfly", aka:["X-tended Butterfly"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A variation of the butterfly where one leg is extended along the pole and the other extends away from it. Creates a more open, extended shape than the standard butterfly.", tech:"From a butterfly position, extend one leg along the pole (ankle grip) and the other leg away from the pole. Maintain grip with the thighs and arms.", prereqs:["Butterfly","Flexibility"], muscles:["Inner Thighs","Core","Arms"], pso:"L3", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"extended butterfly pole dance tutorial" },
+  { id:39, name:"Bow and Arrow", aka:["Bow & Arrow"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced flexibility move where the dancer is inverted with one leg extended and the other pulled back, creating a bow and arrow shape. Requires significant hip flexibility.", tech:"From a Gemini or similar position, extend one leg forward and pull the other leg back with the hand. The body creates the shape of a bow being drawn.", prereqs:["Gemini","Hip Flexibility","Shoulder Flexibility"], muscles:["Hip Flexors","Shoulders","Core"], pso:"L3", sources:["PoleMovebook.com"], yt:"bow and arrow pole dance tutorial" },
+  { id:40, name:"Dove", aka:["Dove Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A graceful advanced move where the dancer is inverted with the body arched and legs split, resembling a dove in flight. Requires back flexibility and strength.", tech:"From an inverted position, arch the back and split the legs. One leg extends forward and one back. The arms can grip the pole or be extended.", prereqs:["Basic Invert","Back Flexibility","Splits"], muscles:["Back","Hip Flexors","Core"], pso:"L3", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"dove pole dance tutorial" },
+  { id:41, name:"Dangerous Bird", aka:["Q (community name)"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced inverted position with a distinctive leg configuration. The dancer hangs inverted with the legs in a specific angled position creating a bird-like silhouette.", tech:"From an inverted position, position the legs in the distinctive dangerous bird configuration. One leg hooks while the other extends at an angle.", prereqs:["Basic Invert","Strong Leg Grip"], muscles:["Core","Leg Grip","Hip Flexors"], pso:"L3", sources:["OnlinePolestudio.com","Reddit Community"], yt:"dangerous bird pole dance tutorial" },
+  { id:42, name:"Fonji", aka:["Fonji Spin","Flip Spin"], diff:"Extreme", cat:"Drops", disc:["Pole Sport","Pole Dance"], desc:"One of the most advanced and dangerous pole moves, the Fonji involves a flip with torso rotation while on the pole. Only permitted at the highest competition levels (PSO L5).", tech:"From an inverted position, the dancer performs a controlled flip with torso rotation around the pole. Requires exceptional body awareness and strength.", prereqs:["Aerial Handspring","Exceptional Strength and Body Awareness"], muscles:["Full Body"], pso:"L5", sources:["PoleMovebook.com","IPSF Code of Points"], yt:"fonji pole dance tutorial" },
+  { id:43, name:"Dragon Tail", aka:["Dragontail"], diff:"Advanced", cat:"Drops", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A dramatic drop move where the dancer falls from an inverted position in a controlled spiral down the pole. The body wraps around the pole as it descends.", tech:"From an inverted position, release the leg grip and allow the body to spiral downward around the pole in a controlled manner. Maintain hand grip throughout.", prereqs:["Basic Invert","Body Awareness"], muscles:["Core","Arms","Full Body"], pso:"L3", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"dragon tail pole dance drop tutorial" },
+  { id:44, name:"Sad Girl Drop", aka:["Sad Girl"], diff:"Intermediate", cat:"Drops", disc:["Pole Dance","Pole Fitness"], desc:"A dramatic drop move where the dancer falls from a seated position on the pole in a controlled, graceful manner. Creates a visually striking descent.", tech:"From a pole sit, release the thigh grip and allow the body to slide down the pole in a controlled manner. The arms maintain contact with the pole throughout.", prereqs:["Pole Sit","Body Control"], muscles:["Core","Arms"], pso:"L2", sources:["PoleMovebook.com"], yt:"sad girl drop pole dance tutorial" },
+  { id:45, name:"Shoulder Dismount", aka:["Shoulder Slide"], diff:"Advanced", cat:"Drops", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A controlled descent from an inverted position using the shoulder as a contact point. The dancer slides down the pole using the shoulder as a brake.", tech:"From an inverted position, position the shoulder against the pole. Release the leg grip and allow the body to slide down using the shoulder as a controlled brake.", prereqs:["Shoulder Mount","Body Control"], muscles:["Shoulders","Core"], pso:"L3", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"shoulder dismount pole dance tutorial" },
+  { id:46, name:"Planche", aka:["Pole Planche"], diff:"Extreme", cat:"Strength", disc:["Pole Sport","Pole Dance"], desc:"An extreme strength move borrowed from gymnastics where the dancer holds their body horizontal with only hand grip on the pole, body fully extended and parallel to the floor.", tech:"From a standing position, grip the pole with both hands. Use pure pressing strength to lift the body horizontal, parallel to the floor. Legs are together and extended.", prereqs:["Iron X","Exceptional Pressing Strength"], muscles:["Shoulders","Arms","Core","Back"], pso:"L5", sources:["OnlinePolestudio.com"], yt:"planche pole dance tutorial" },
+  { id:47, name:"Seahorse", aka:["Seahorse Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced flexibility move where the dancer is inverted with the body curved like a seahorse. Requires significant back flexibility and strength.", tech:"From an inverted position, curve the body into the distinctive seahorse shape. One leg hooks while the other extends. The back is arched.", prereqs:["Basic Invert","Back Flexibility"], muscles:["Back","Core","Leg Grip"], pso:"L3", sources:["OnlinePolestudio.com"], yt:"seahorse pole dance tutorial" },
+  { id:48, name:"Teddy", aka:["Teddy Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A versatile intermediate move where the dancer is inverted with legs in a specific configuration. Can be performed with wide legs for exotic routines or modified for artistic performances.", tech:"From a basic invert, position the legs in the Teddy configuration. The legs can be wide or modified depending on the style.", prereqs:["Basic Invert"], muscles:["Core","Leg Grip","Hip Flexors"], pso:"L2", sources:["Polepedia.com"], yt:"teddy pole dance tutorial" },
+  { id:49, name:"Ballerina Spin", aka:["Ballerina"], diff:"Intermediate", cat:"Spins", disc:["Pole Dance","Pole Art","Pole Fitness"], desc:"An elegant spin where the dancer extends one leg upward while spinning, resembling a ballerina's arabesque. Requires balance and flexibility.", tech:"From a basic spin entry, extend one leg upward as high as possible. Keep the body upright and the extended leg pointed. Spin gracefully.", prereqs:["Basic Spins","Hip Flexibility"], muscles:["Hip Flexors","Core","Balance"], pso:"L1", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"ballerina spin pole dance tutorial" },
+  { id:50, name:"Stag Spin", aka:["Stag"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where one leg is bent at the knee (stag position) while the other extends. Creates an elegant, asymmetrical shape while spinning.", tech:"From a basic spin entry, bend one knee and extend the other leg. The bent leg creates the stag shape. Spin with control.", prereqs:["Basic Spins"], muscles:["Core","Balance","Hip Flexors"], pso:"L1", sources:["PoleMovebook.com"], yt:"stag spin pole dance tutorial" },
+  { id:51, name:"Fan Kick", aka:["Leg Fan"], diff:"Intro", cat:"Transitions", disc:["Pole Dance","Pole Fitness","Exotic Pole"], desc:"A dynamic leg movement where the dancer swings one leg in a wide arc (fan shape) around the pole. A classic exotic pole move that adds drama and flow.", tech:"Stand beside the pole, grip with one or both hands. Swing one leg in a wide arc, creating a fan shape. The leg sweeps from front to back or in a circular motion.", prereqs:["Basic Grip","Flexibility"], muscles:["Hip Flexors","Core","Balance"], pso:"L1", sources:["PoleMovebook.com","StudioVeena.com"], yt:"fan kick pole dance tutorial" },
+  { id:52, name:"Chopper", aka:["Chopper Invert"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A dynamic invert entry where the dancer swings one leg up and over the pole, using momentum to invert. The leg chops over the pole like an axe.", tech:"From a standing position, grip the pole with both hands. Swing one leg up and over the pole in a chopping motion. Use the momentum to carry the body into an inverted position.", prereqs:["Basic Grip","Hip Flexibility","Core Strength"], muscles:["Core","Arms","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com"], yt:"chopper invert pole dance tutorial" },
+  { id:53, name:"Pencil Spin", aka:["Pencil"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the body is held straight and vertical like a pencil. The dancer spins close to the pole with legs together and body straight.", tech:"From a basic spin entry, bring the legs together and hold the body straight. Keep close to the pole and spin with the body in a pencil-straight position.", prereqs:["Basic Spins"], muscles:["Core","Arms"], pso:"L1", sources:["PoleMovebook.com"], yt:"pencil spin pole dance tutorial" },
+  { id:54, name:"Martini Spin", aka:["Martini"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the legs are in a V position, resembling a martini glass. One of the classic beginner spins.", tech:"From a basic spin entry, open the legs into a V shape. The body spins with legs spread like a martini glass.", prereqs:["Basic Spins"], muscles:["Core","Arms","Hip Flexors"], pso:"L1", sources:["OnlinePolestudio.com"], yt:"martini spin pole dance tutorial" },
+  { id:55, name:"Carousel Spin", aka:["Carousel"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the dancer extends both legs outward while spinning, creating a carousel-like effect. The body spins with legs extended.", tech:"From a basic spin entry, extend both legs outward. The body spins with legs extended, creating the carousel effect.", prereqs:["Basic Spins"], muscles:["Core","Arms","Hip Flexors"], pso:"L1", sources:["OnlinePolestudio.com"], yt:"carousel spin pole dance tutorial" },
+  { id:56, name:"Flatline Scorpio", aka:["Flatline","Horizontal Scorpio"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A variation of the Scorpio/inside leg hang where the body is held horizontally rather than hanging vertically. Requires additional thigh grip strength.", tech:"From a Scorpio position, use core and thigh strength to hold the body horizontal. The body should be parallel to the floor.", prereqs:["Scorpio","Core Strength"], muscles:["Core","Inner Thighs","Knee Flexors"], pso:"L2", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"flatline scorpio pole dance tutorial" },
+  { id:57, name:"Dolphin", aka:["Dolphin Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the body is curved like a dolphin. The dancer is inverted with the body arched and legs together.", tech:"From a basic invert, arch the back and bring the legs together. The body curves like a dolphin jumping through water.", prereqs:["Basic Invert","Back Flexibility"], muscles:["Back","Core","Leg Grip"], pso:"L2", sources:["PoleMovebook.com"], yt:"dolphin pole dance tutorial" },
+  { id:58, name:"Chinese Flag", aka:["Flag","Human Flag"], diff:"Extreme", cat:"Strength", disc:["Chinese Pole","Pole Sport"], desc:"A classic Chinese pole move where the dancer holds their body horizontal, perpendicular to the pole, using only the arms. One of the most recognized strength feats in pole and circus arts.", tech:"Grip the pole with both hands, one above the other. Use the push-pull technique to hold the body horizontal. The body should be straight and parallel to the floor.", prereqs:["Exceptional Lateral Strength","Core Strength"], muscles:["Shoulders","Arms","Core","Lats"], pso:"L5", sources:["PoleDanceDictionary.com","Chinese Pole Traditions"], yt:"chinese flag pole dance tutorial" },
+  { id:59, name:"Hip Lock", aka:["Hip Lock Position"], diff:"Intermediate", cat:"Poses/Holds", disc:["Chinese Pole","Pole Dance"], desc:"A Chinese pole position where the hip bone locks against the pole, providing a secure grip. Used as a rest position and transition in Chinese pole.", tech:"Position the hip bone against the pole. Twist the legs to lock the hip in place. The hip bone and legs provide the grip.", prereqs:["Basic Climb"], muscles:["Hip Flexors","Core","Legs"], pso:"L2", sources:["PoleActive.com","Chinese Pole Traditions"], yt:"hip lock chinese pole tutorial" },
+  { id:60, name:"Frog Position", aka:["Frog","Chinese Frog"], diff:"Intermediate", cat:"Poses/Holds", disc:["Chinese Pole"], desc:"A Chinese pole rest position where the dancer squats on the pole with knees bent outward like a frog. Used as a recovery position during Chinese pole performances.", tech:"Climb the pole, then bend the knees outward and place the feet on the pole close to the thighs. The hips are open and the body is in a crouching frog position.", prereqs:["Chinese Pole Climb"], muscles:["Legs","Core","Hip Flexors"], pso:"L2", sources:["PoleActive.com","Chinese Pole Traditions"], yt:"frog position chinese pole tutorial" },
+  { id:61, name:"Handstand on Pole", aka:["Pole Handstand","Straight Edge"], diff:"Advanced", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport","Chinese Pole"], desc:"A handstand performed with the pole for support. The dancer balances in a handstand with the pole providing stability. Can be performed with or without the pole as a support.", tech:"Stand beside the pole, grip with both hands. Kick up into a handstand, using the pole for balance and support. Keep the body straight and aligned.", prereqs:["Freestanding Handstand Practice","Upper Body Strength"], muscles:["Shoulders","Arms","Core"], pso:"L3", sources:["StudioVeena.com","Chinese Pole Traditions"], yt:"handstand on pole tutorial" },
+  { id:62, name:"Yogini", aka:["Yogini Hold"], diff:"Extreme", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"An extreme flexibility move inspired by yoga. The dancer is in an inverted position with the body in a deep backbend and legs in a split. Requires exceptional flexibility.", tech:"From an inverted position, perform a deep backbend and split the legs. The body creates an extreme flexibility shape.", prereqs:["Phoenix","Exceptional Back Flexibility","Splits"], muscles:["Back","Hip Flexors","Core","Shoulders"], pso:"L4", sources:["PoleMovebook.com"], yt:"yogini pole dance tutorial" },
+  { id:63, name:"Elbow Ayesha", aka:["Elbow Grip Ayesha"], diff:"Advanced", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A variation of the Ayesha using elbow grip instead of hand grip. The elbows press against the pole for support, creating a different arm position.", tech:"From an inverted position, grip the pole with the elbows rather than the hands. Press both elbows into the pole and open the legs into a V shape.", prereqs:["Ayesha","Elbow Grip Strength"], muscles:["Shoulders","Arms","Core"], pso:"L4", sources:["PoleMovebook.com"], yt:"elbow ayesha pole dance tutorial" },
+  { id:64, name:"Genie", aka:["Genie Hold"], diff:"Intermediate", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A hold where the dancer sits on the pole with crossed legs, like a genie sitting on a magic lamp. The legs cross in front of the pole.", tech:"From a pole sit, cross the legs in front of the pole. The crossed legs provide additional grip. The arms can be extended or placed on the pole.", prereqs:["Pole Sit"], muscles:["Inner Thighs","Core"], pso:"L2", sources:["OnlinePolestudio.com"], yt:"genie pole dance hold tutorial" },
+  { id:65, name:"Figurehead", aka:["Figurehead Hold"], diff:"Intermediate", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A pose inspired by the figurehead on a ship's bow. The dancer extends the body forward with arms outstretched.", tech:"From an elevated position, extend the body forward with arms outstretched. The body resembles a ship's figurehead.", prereqs:["Basic Climb","Core Strength"], muscles:["Core","Shoulders","Arms"], pso:"L2", sources:["OnlinePolestudio.com"], yt:"figurehead pole dance tutorial" },
+  { id:66, name:"Inverted Crucifix", aka:["Inverted Cross"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted version of the crucifix where the dancer is upside down with arms extended to the sides. The body forms a cross shape while inverted.", tech:"From a basic invert, grip the pole with the armpit and upper arm (inverted). Extend both arms out to the sides. The body is upside down in a cross shape.", prereqs:["Basic Invert","Crucifix"], muscles:["Core","Lats","Shoulders"], pso:"L2", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"inverted crucifix pole dance tutorial" },
+  { id:67, name:"Aerial Shoulder Mount", aka:["Aerial SM"], diff:"Extreme", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An extreme version of the shoulder mount performed without using the legs to climb. The dancer presses directly into the shoulder mount from a standing or hanging position.", tech:"From a standing position, place the shoulder against the pole. Use pure pressing strength to lift the entire body into the shoulder mount position without leg assistance.", prereqs:["Shoulder Mount","Exceptional Pressing Strength"], muscles:["Shoulders","Arms","Core"], pso:"L4", sources:["OnlinePolestudio.com"], yt:"aerial shoulder mount pole dance tutorial" },
+  { id:68, name:"Twisted Grip Handspring", aka:["Twisted Grip","TG Handspring"], diff:"Advanced", cat:"Strength", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A handspring entry into an inverted position using a twisted grip. The twisted grip involves rotating the wrist to create a different hand position on the pole.", tech:"Grip the pole with a twisted grip (wrist rotated). Use pressing strength to lift the body into an inverted position.", prereqs:["Shoulder Mount","Twisted Grip Strength"], muscles:["Shoulders","Arms","Core"], pso:"L4", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"twisted grip handspring pole dance tutorial" },
+  { id:69, name:"Mermaid Sit", aka:["Mermaid"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A seated position on the pole with legs extended to one side, resembling a mermaid's tail. Creates an elegant, flowing shape.", tech:"From a pole sit, extend both legs to one side. The legs are together and extended, creating the mermaid tail shape.", prereqs:["Pole Sit"], muscles:["Inner Thighs","Core"], pso:"L1", sources:["PoleMovebook.com"], yt:"mermaid sit pole dance tutorial" },
+  { id:70, name:"Vortex Spin", aka:["Vortex"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the dancer creates a vortex-like motion around the pole. The body moves in a spiraling pattern.", tech:"From a basic spin entry, create a spiraling motion around the pole. The body moves in a vortex pattern.", prereqs:["Basic Spins"], muscles:["Core","Arms"], pso:"L1", sources:["PoleMovebook.com"], yt:"vortex spin pole dance tutorial" },
+  { id:71, name:"Embrace Spin", aka:["Embrace"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the dancer embraces the pole closely, spinning with the body pressed against it. Creates an intimate, flowing movement.", tech:"From a basic spin entry, press the body close to the pole. Embrace the pole and spin with the body in close contact.", prereqs:["Basic Spins"], muscles:["Core","Arms"], pso:"L1", sources:["PoleMovebook.com"], yt:"embrace spin pole dance tutorial" },
+  { id:72, name:"Reverse Grab Spin", aka:["Reverse Grab"], diff:"Beginner", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the dancer grips the pole in a reverse grip position. The reversed hand position creates a different body orientation during the spin.", tech:"From a basic spin entry, grip the pole with a reverse grip (hand facing away from body). Use this grip to spin with a different body orientation.", prereqs:["Basic Spins","Reverse Grip"], muscles:["Core","Arms"], pso:"L1", sources:["PoleMovebook.com"], yt:"reverse grab spin pole dance tutorial" },
+  { id:73, name:"Juliet Spin", aka:["Juliet"], diff:"Intermediate", cat:"Spins", disc:["Pole Dance","Pole Art","Pole Fitness"], desc:"A graceful spin named after the Shakespearean character. The dancer extends one arm and leg while spinning, creating an elegant, romantic shape.", tech:"From a basic spin entry, extend one arm and the opposite leg. Create a graceful, flowing shape while spinning.", prereqs:["Basic Spins","Balance"], muscles:["Core","Arms","Hip Flexors"], pso:"L1", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"juliet spin pole dance tutorial" },
+  { id:74, name:"Tornado Spin", aka:["Tornado"], diff:"Advanced", cat:"Spins", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A fast, dynamic spin where the dancer spins rapidly around the pole with the body in a specific configuration. Creates a tornado-like visual effect.", tech:"From a basic spin entry, generate maximum momentum and spin rapidly. The body is in a controlled, specific configuration.", prereqs:["Advanced Spins","Core Strength"], muscles:["Core","Arms","Full Body"], pso:"L3", sources:["OnlinePolestudio.com"], yt:"tornado spin pole dance tutorial" },
+  { id:75, name:"Pole Cartwheel", aka:["Cartwheel Dismount"], diff:"Advanced", cat:"Transitions", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A cartwheel performed using the pole. The dancer cartwheels around the pole, using it as a support point.", tech:"From a standing position beside the pole, perform a cartwheel using the pole as a pivot point. The hands grip the pole during the cartwheel.", prereqs:["Freestanding Cartwheel","Body Awareness"], muscles:["Full Body","Shoulders","Core"], pso:"L3", sources:["OnlinePolestudio.com"], yt:"pole cartwheel tutorial" },
+  { id:76, name:"Layback Bridge", aka:["Bridge Layback"], diff:"Intermediate", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"A combination of a layback and a bridge position. The dancer leans back into a bridge while gripping the pole.", tech:"From a layback position, continue arching the back until the hands can reach the floor, creating a bridge. The pole provides support.", prereqs:["Layback","Bridge Flexibility"], muscles:["Back","Core","Shoulders"], pso:"L2", sources:["PoleMovebook.com"], yt:"layback bridge pole dance tutorial" },
+  { id:77, name:"Crescent Moon", aka:["Crescent"], diff:"Intermediate", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"A beautiful pose where the body curves like a crescent moon. The dancer creates an arching, curved shape while gripping the pole.", tech:"From a pole sit or inverted position, curve the body into a crescent moon shape. The body arches to one side.", prereqs:["Pole Sit","Back Flexibility"], muscles:["Back","Core","Side Muscles"], pso:"L2", sources:["PoleMovebook.com"], yt:"crescent moon pole dance tutorial" },
+  { id:78, name:"Hangglider", aka:["Hang Glider"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the body is extended horizontally like a hangglider. The dancer hangs inverted with the body parallel to the floor.", tech:"From a basic invert, extend the body horizontally. The pole is gripped with the thighs and the body extends outward.", prereqs:["Basic Invert","Thigh Grip Strength"], muscles:["Inner Thighs","Core","Back"], pso:"L2", sources:["PoleMovebook.com"], yt:"hangglider pole dance tutorial" },
+  { id:79, name:"Duchess", aka:["Duchess Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness"], desc:"An intermediate inverted position with an elegant, regal quality. The dancer is inverted with a specific leg and arm configuration.", tech:"From a basic invert, position the body in the Duchess configuration. The move has a regal, elegant quality.", prereqs:["Basic Invert"], muscles:["Core","Leg Grip"], pso:"L2", sources:["PoleMovebook.com"], yt:"duchess pole dance tutorial" },
+  { id:80, name:"Chopsticks", aka:["Chopstick Hold"], diff:"Intermediate", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A flexibility move where the legs are held in a chopstick-like position. The legs are together and extended vertically.", tech:"From a pole sit, extend both legs upward together. The legs are straight and together like chopsticks.", prereqs:["Pole Sit","Hamstring Flexibility"], muscles:["Hamstrings","Core","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com"], yt:"chopsticks pole dance tutorial" },
+  { id:81, name:"Daphne", aka:["Daphne Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A beginner hold where the dancer grips the pole with the inner thigh and extends the body. A stepping stone to more advanced holds.", tech:"From a pole sit, extend the body and grip with the inner thigh. The body extends away from the pole.", prereqs:["Pole Sit"], muscles:["Inner Thighs","Core"], pso:"L1", sources:["PoleMovebook.com"], yt:"daphne pole dance tutorial" },
+  { id:82, name:"Anastasia", aka:["Anastasia Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An intermediate inverted position with a specific leg configuration. Named after a dancer, this move creates an elegant inverted shape.", tech:"From a basic invert, position the legs in the Anastasia configuration. The legs create a specific angle and shape.", prereqs:["Basic Invert"], muscles:["Core","Leg Grip"], pso:"L2", sources:["PoleMovebook.com","OnlinePolestudio.com"], yt:"anastasia pole dance tutorial" },
+  { id:83, name:"Inverted D", aka:["Inverted D Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the body forms a D shape. The dancer is inverted with the body curved to create the D shape.", tech:"From a basic invert, curve the body into a D shape. The legs and torso create the curved D.", prereqs:["Basic Invert"], muscles:["Core","Back","Leg Grip"], pso:"L2", sources:["PoleMovebook.com"], yt:"inverted D pole dance tutorial" },
+  { id:84, name:"Diva Split", aka:["Diva"], diff:"Intermediate", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Exotic Pole"], desc:"A split position performed on the pole with a diva-like attitude. The dancer extends into a split while gripping the pole.", tech:"From a pole sit or standing position, extend into a split. The pole provides support for the split position.", prereqs:["Pole Sit","Splits Flexibility"], muscles:["Hip Flexors","Hamstrings","Core"], pso:"L2", sources:["PoleMovebook.com"], yt:"diva split pole dance tutorial" },
+  { id:85, name:"Cross-Ankle Release", aka:["Ankle Release","CAR"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An inverted position where the ankles are crossed behind the pole, providing a secure grip. The body hangs inverted with the ankles as the primary grip point.", tech:"From a basic invert, cross the ankles behind the pole. The crossed ankles grip the pole securely. Release the hands for the full expression.", prereqs:["Basic Invert"], muscles:["Core","Ankle Grip","Hip Flexors"], pso:"L2", sources:["PoleMovebook.com"], yt:"cross ankle release pole dance tutorial" },
+  { id:86, name:"Remi Layback", aka:["Knee Layback"], diff:"Intermediate", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A layback performed from a Remi Sit position. The dancer leans back while gripping with the knee, creating an arching shape.", tech:"From a Remi Sit, lean back and arch the spine. The knee grip provides security while the body extends backward.", prereqs:["Remi Sit","Back Flexibility"], muscles:["Back","Core","Knee Flexors"], pso:"L2", sources:["PoleMovebook.com"], yt:"remi layback pole dance tutorial" },
+  { id:87, name:"Allegra Oversplit", aka:["Allegra Split"], diff:"Extreme", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An extreme variation of the Allegra with an oversplit. Requires exceptional flexibility beyond a standard 180-degree split.", tech:"From an Allegra position, extend the split beyond 180 degrees. Requires exceptional hip and hamstring flexibility.", prereqs:["Allegra","Oversplit Flexibility"], muscles:["Back","Hip Flexors","Hamstrings","Core"], pso:"L4", sources:["OnlinePolestudio.com"], yt:"allegra oversplit pole dance tutorial" },
+  { id:88, name:"Etude", aka:["Etude Hold"], diff:"Beginner", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A beginner pose where the dancer creates an elegant shape while gripping the pole. Often used as a photogenic pose.", tech:"From a standing position, grip the pole and create an elegant pose. The body is in a graceful, extended shape.", prereqs:["Basic Grip"], muscles:["Core","Balance"], pso:"L1", sources:["PoleMovebook.com"], yt:"etude pole dance pose" },
+  { id:89, name:"Hood Ornament", aka:["Hood Ornament Hold"], diff:"Intermediate", cat:"Poses/Holds", disc:["Pole Dance","Pole Fitness"], desc:"A pose where the dancer is positioned like a hood ornament on a car. The body is in a specific horizontal or angled position.", tech:"From an inverted or elevated position, extend the body in the hood ornament configuration. The body is angled like a hood ornament.", prereqs:["Basic Invert"], muscles:["Core","Leg Grip"], pso:"L2", sources:["OnlinePolestudio.com"], yt:"hood ornament pole dance tutorial" },
+  { id:90, name:"Gazelle Change", aka:["Gazelle","Chinese Gazelle"], diff:"Advanced", cat:"Transitions", disc:["Chinese Pole","Pole Dance"], desc:"A Chinese pole transition where the dancer changes leg grip while inverted, similar to the Gemini inversion but with the free leg straight and dropped over the back.", tech:"Similar to the Gemini inversion, but keep the free leg straight and drop it over the back instead of the classic Gemini. Swing the free leg towards you while squeezing the thighs and swinging the torso around the pole.", prereqs:["Gemini","Chinese Pole Climb"], muscles:["Core","Leg Grip","Hip Flexors"], pso:"L3", sources:["PoleActive.com","Chinese Pole Traditions"], yt:"gazelle change chinese pole tutorial" },
+  { id:91, name:"Caterpillar Climb", aka:["Caterpillar"], diff:"Intermediate", cat:"Climbs", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"A climbing technique where the dancer moves up the pole using a caterpillar-like motion, alternating between gripping with the arms and legs.", tech:"Grip the pole with both hands and both legs. Alternately extend and contract the body to move upward, like a caterpillar.", prereqs:["Basic Climb"], muscles:["Full Body"], pso:"L2", sources:["PoleMovebook.com"], yt:"caterpillar climb pole dance tutorial" },
+  { id:92, name:"Sit Spin", aka:["Pole Sit Spin"], diff:"Intermediate", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin performed from a pole sit position. The dancer spins while seated on the pole.", tech:"From a pole sit, use the arms to initiate a spin. The body spins while maintaining the seated position on the pole.", prereqs:["Pole Sit","Basic Spins"], muscles:["Core","Arms","Inner Thighs"], pso:"L2", sources:["OnlinePolestudio.com"], yt:"sit spin pole dance tutorial" },
+  { id:93, name:"Straddle Spin", aka:["Straddle Aerial Spin"], diff:"Intermediate", cat:"Spins", disc:["Pole Dance","Pole Fitness"], desc:"A spin where the legs are in a wide straddle position. The body spins with legs spread wide.", tech:"From a basic spin entry, open the legs into a wide straddle. Spin with the legs extended outward.", prereqs:["Basic Spins","Hip Flexibility"], muscles:["Core","Arms","Hip Flexors"], pso:"L2", sources:["OnlinePolestudio.com"], yt:"straddle spin pole dance tutorial" },
+  { id:94, name:"Boomerang", aka:["Boomerang Hold"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced inverted position where the body curves like a boomerang. The dancer is inverted with a distinctive curved body shape.", tech:"From a basic invert, curve the body into the boomerang shape. The body creates a curved, returning shape.", prereqs:["Basic Invert","Back Flexibility"], muscles:["Back","Core","Leg Grip"], pso:"L3", sources:["PoleMovebook.com"], yt:"boomerang pole dance tutorial" },
+  { id:95, name:"Broken Dragon", aka:["Broken Dragon Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced flexibility move that is a variation of the Dragon Tail. The body creates a broken, asymmetrical dragon-like shape.", tech:"From a Dragon Tail position, modify the body shape to create the broken dragon configuration. The asymmetrical shape creates visual interest.", prereqs:["Dragon Tail","Back Flexibility"], muscles:["Back","Core","Full Body"], pso:"L3", sources:["PoleMovebook.com"], yt:"broken dragon pole dance tutorial" },
+  { id:96, name:"Moonbeam", aka:["Moonbeam Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"An advanced flexibility move where the dancer creates a moonbeam-like shape. The body is in an elegant, extended position.", tech:"From an inverted position, extend the body into the moonbeam shape. The body creates a long, elegant line.", prereqs:["Basic Invert","Back Flexibility"], muscles:["Back","Core","Leg Grip"], pso:"L3", sources:["PoleMovebook.com"], yt:"moonbeam pole dance tutorial" },
+  { id:97, name:"Nirvana", aka:["Nirvana Hold"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced inverted position with a specific leg configuration that creates a peaceful, serene appearance.", tech:"From a basic invert, position the legs in the Nirvana configuration. The move has a serene, peaceful quality.", prereqs:["Basic Invert","Flexibility"], muscles:["Core","Leg Grip","Hip Flexors"], pso:"L3", sources:["PoleMovebook.com"], yt:"nirvana pole dance tutorial" },
+  { id:98, name:"Nebula", aka:["Nebula Hold"], diff:"Advanced", cat:"Inverts", disc:["Pole Dance","Pole Fitness","Pole Sport"], desc:"An advanced inverted position where the body creates a nebula-like shape. The dancer is inverted with legs in a specific configuration.", tech:"From a basic invert, position the legs in the Nebula configuration. The body creates a cloud-like, nebula shape.", prereqs:["Basic Invert","Flexibility"], muscles:["Core","Leg Grip","Hip Flexors"], pso:"L3", sources:["PoleMovebook.com"], yt:"nebula pole dance tutorial" },
+  { id:99, name:"Unicorn", aka:["Unicorn Hold"], diff:"Advanced", cat:"Flexibility", disc:["Pole Dance","Pole Fitness","Pole Art"], desc:"An advanced flexibility move where the dancer creates a unicorn-like shape. Requires significant flexibility and strength.", tech:"From an inverted position, create the unicorn shape with the body. The move has a magical, mythical quality.", prereqs:["Basic Invert","Back Flexibility","Splits"], muscles:["Back","Core","Leg Grip"], pso:"L3", sources:["PoleMovebook.com"], yt:"unicorn pole dance tutorial" },
+  { id:100, name:"Zombie", aka:["Zombie Hold"], diff:"Intermediate", cat:"Inverts", disc:["Pole Dance","Pole Fitness"], desc:"An inverted position where the dancer hangs with arms extended downward like a zombie. The body hangs inverted with arms dangling.", tech:"From a basic invert, release the hands and extend the arms downward. The body hangs inverted with arms dangling like a zombie.", prereqs:["Basic Invert","Strong Leg Grip"], muscles:["Core","Leg Grip"], pso:"L2", sources:["PoleMovebook.com"], yt:"zombie pole dance tutorial" }
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentView = 'grid';
+let activeDiscChip = '';
+let filteredMoves = [...MOVES];
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildSourceStrip();
+  renderCharts();
+  renderMoves(MOVES);
+  document.getElementById('stat-total').textContent = MOVES.length;
+
+  // Event listeners
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('diffFilter').addEventListener('change', applyFilters);
+  document.getElementById('catFilter').addEventListener('change', applyFilters);
+  document.getElementById('discFilter').addEventListener('change', (e) => {
+    activeDiscChip = e.target.value;
+    // Sync chips
+    document.querySelectorAll('#disciplineChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.disc === activeDiscChip);
+    });
+    applyFilters();
+  });
+
+  // Set data attributes on chips
+  document.querySelectorAll('#disciplineChips .chip').forEach(c => {
+    c.dataset.disc = c.textContent === 'All' ? '' : c.textContent;
+  });
+});
+
+// ─── SOURCE STRIP ─────────────────────────────────────────────────────────────
+function buildSourceStrip() {
+  const sources = ['IPSF Sports','POSA Code of Points','PoleMovebook.com','Polepedia.com','StudioVeena.com','OnlinePolestudio.com','PoleDanceDictionary.com','PoleFreaks.com','r/poledancing','Chinese Pole Traditions','Competition Footage','Community Wikis'];
+  const strip = document.getElementById('source-strip');
+  const html = sources.map(s => `<span class="source-tag"><span class="dot"></span>${s}</span>`).join('');
+  strip.innerHTML = html + html; // Duplicate for seamless loop
+}
+
+// ─── CHARTS ───────────────────────────────────────────────────────────────────
+function renderCharts() {
+  const diffCounts = {};
+  const catCounts = {};
+  const discCounts = {};
+  const diffOrder = ['Intro','Beginner','Intermediate','Advanced','Extreme'];
+
+  MOVES.forEach(m => {
+    diffCounts[m.diff] = (diffCounts[m.diff] || 0) + 1;
+    catCounts[m.cat] = (catCounts[m.cat] || 0) + 1;
+    m.disc.forEach(d => { discCounts[d] = (discCounts[d] || 0) + 1; });
+  });
+
+  const diffColors = ['#34d399','#60a5fa','#fbbf24','#f97316','#ef4444'];
+  const catColors = ['#c084fc','#818cf8','#f472b6','#34d399','#fb923c','#60a5fa','#fbbf24','#a78bfa','#38bdf8'];
+  const discColors = ['#c084fc','#f472b6','#60a5fa','#34d399','#fb923c','#fbbf24'];
+
+  // Difficulty Chart (Doughnut)
+  new Chart(document.getElementById('difficultyChart'), {
+    type: 'doughnut',
+    data: {
+      labels: diffOrder,
+      datasets: [{ data: diffOrder.map(d => diffCounts[d] || 0), backgroundColor: diffColors, borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#9b9bb5', font: { size: 11 }, boxWidth: 12, padding: 8 } }
+      }
+    }
+  });
+
+  // Category Chart (Horizontal Bar)
+  const sortedCats = Object.entries(catCounts).sort((a,b) => b[1]-a[1]);
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+      labels: sortedCats.map(c => c[0]),
+      datasets: [{ data: sortedCats.map(c => c[1]), backgroundColor: catColors, borderWidth: 0, borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#2e2e45' }, ticks: { color: '#9b9bb5', font: { size: 10 } } },
+        y: { grid: { display: false }, ticks: { color: '#9b9bb5', font: { size: 10 } } }
+      }
+    }
+  });
+
+  // Discipline Chart (Polar Area)
+  const sortedDiscs = Object.entries(discCounts).sort((a,b) => b[1]-a[1]);
+  new Chart(document.getElementById('disciplineChart'), {
+    type: 'polarArea',
+    data: {
+      labels: sortedDiscs.map(d => d[0]),
+      datasets: [{ data: sortedDiscs.map(d => d[1]), backgroundColor: discColors.map(c => c + 'cc'), borderColor: discColors, borderWidth: 1 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: 'right', labels: { color: '#9b9bb5', font: { size: 10 }, boxWidth: 10, padding: 6 } } },
+      scales: { r: { grid: { color: '#2e2e45' }, ticks: { display: false } } }
+    }
+  });
+
+  // Progression Chart (Line - cumulative moves by difficulty)
+  const progData = diffOrder.map(d => diffCounts[d] || 0);
+  const cumulative = progData.reduce((acc, v, i) => { acc.push((acc[i-1] || 0) + v); return acc; }, []);
+  new Chart(document.getElementById('progressionChart'), {
+    type: 'line',
+    data: {
+      labels: diffOrder,
+      datasets: [{
+        label: 'Cumulative Moves Unlocked',
+        data: cumulative,
+        borderColor: '#c084fc',
+        backgroundColor: 'rgba(192,132,252,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: diffColors,
+        pointBorderColor: '#0d0d14',
+        pointRadius: 6,
+        pointBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#9b9bb5', font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: '#2e2e45' }, ticks: { color: '#9b9bb5', font: { size: 11 } } },
+        y: { grid: { color: '#2e2e45' }, ticks: { color: '#9b9bb5', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// ─── FILTER ───────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const diff = document.getElementById('diffFilter').value;
+  const cat = document.getElementById('catFilter').value;
+  const disc = activeDiscChip || document.getElementById('discFilter').value;
+
+  filteredMoves = MOVES.filter(m => {
+    const matchQ = !q || m.name.toLowerCase().includes(q) || m.aka.some(a => a.toLowerCase().includes(q)) || m.desc.toLowerCase().includes(q) || m.tech.toLowerCase().includes(q);
+    const matchDiff = !diff || m.diff === diff;
+    const matchCat = !cat || m.cat === cat;
+    const matchDisc = !disc || m.disc.includes(disc);
+    return matchQ && matchDiff && matchCat && matchDisc;
+  });
+
+  renderMoves(filteredMoves);
+}
+
+function filterByDisc(btn, disc) {
+  activeDiscChip = disc;
+  document.querySelectorAll('#disciplineChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('discFilter').value = disc;
+  applyFilters();
+}
+
+// ─── RENDER MOVES ─────────────────────────────────────────────────────────────
+function renderMoves(moves) {
+  const grid = document.getElementById('moves-grid');
+  document.getElementById('countNum').textContent = moves.length;
+
+  if (moves.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><h3>No moves found</h3><p>Try adjusting your search or filters</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = moves.map((m, i) => {
+    const diffClass = m.diff.toLowerCase();
+    const discTags = m.disc.slice(0,2).map(d => `<span class="tag tag-disc">${d}</span>`).join('');
+    const akaText = m.aka.length ? `Also: ${m.aka.slice(0,2).join(', ')}` : '';
+    const prereqText = m.prereqs.length ? `<span>Prereqs:</span> ${m.prereqs.slice(0,2).join(', ')}` : '';
+
+    return `<div class="move-card diff-${diffClass}" onclick="openModal(${m.id})" style="animation-delay:${Math.min(i*0.02,0.5)}s">
+      <div class="card-header">
+        <div class="card-title">${m.name}</div>
+        <div class="card-id">#${String(m.id).padStart(3,'0')}</div>
+      </div>
+      ${akaText ? `<div class="card-aka">${akaText}</div>` : ''}
+      <div class="card-description">${m.desc}</div>
+      <div class="card-tags">
+        <span class="tag tag-diff ${diffClass}">${m.diff}</span>
+        <span class="tag tag-cat">${m.cat}</span>
+        ${discTags}
+      </div>
+      <div class="card-footer">
+        <div class="card-prereqs">${prereqText}</div>
+        <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.yt)}" target="_blank" class="card-yt-btn" onclick="event.stopPropagation()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          Watch
+        </a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── VIEW TOGGLE ──────────────────────────────────────────────────────────────
+function setView(view) {
+  currentView = view;
+  const grid = document.getElementById('moves-grid');
+  grid.classList.toggle('list-view', view === 'list');
+  document.getElementById('gridViewBtn').classList.toggle('active', view === 'grid');
+  document.getElementById('listViewBtn').classList.toggle('active', view === 'list');
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function getDiffLevel(diff) {
+  const levels = { 'Intro':1, 'Beginner':2, 'Intermediate':3, 'Advanced':4, 'Extreme':5 };
+  return levels[diff] || 1;
+}
+
+function openModal(id) {
+  const m = MOVES.find(x => x.id === id);
+  if (!m) return;
+
+  document.getElementById('modalTitle').textContent = m.name;
+
+  const diffClass = m.diff.toLowerCase();
+  const level = getDiffLevel(m.diff);
+  const dots = Array.from({length:5}, (_,i) => `<div class="diff-dot ${i < level ? 'filled ' + diffClass : ''}"></div>`).join('');
+
+  const tags = document.getElementById('modalTags');
+  tags.innerHTML = `
+    <span class="tag tag-diff ${diffClass}">${m.diff}</span>
+    <span class="tag tag-cat">${m.cat}</span>
+    ${m.disc.map(d => `<span class="tag tag-disc">${d}</span>`).join('')}
+    <span class="tag" style="background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.25);color:#fb923c;">PSO ${m.pso}</span>
+  `;
+
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <div class="modal-section">
+      <div class="modal-section-title">Difficulty</div>
+      <div class="difficulty-meter">${dots}</div>
+    </div>
+
+    ${m.aka.length ? `<div class="modal-section">
+      <div class="modal-section-title">Also Known As</div>
+      <p style="font-style:italic;color:var(--text-muted)">${m.aka.join(' · ')}</p>
+    </div>` : ''}
+
+    <div class="modal-section">
+      <div class="modal-section-title">Description</div>
+      <p>${m.desc}</p>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">How to Perform</div>
+      <p>${m.tech}</p>
+    </div>
+
+    <div class="modal-grid">
+      <div class="modal-section">
+        <div class="modal-section-title">Prerequisites</div>
+        <div class="prereq-list">
+          ${m.prereqs.map(p => `<span class="prereq-tag">${p}</span>`).join('')}
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Muscles Worked</div>
+        <div class="muscle-list">
+          ${m.muscles.map(mu => `<span class="muscle-tag">${mu}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Sources</div>
+      <div class="source-list">
+        ${m.sources.map(s => `<span class="source-tag-sm">${s}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Video Tutorials</div>
+      <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.yt)}" target="_blank" class="modal-yt-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        Search YouTube Tutorials for "${m.name}"
+      </a>
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModalDirect();
+});
+</script>
+</body>
+</html>
